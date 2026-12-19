@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
   <title>林息 · EyeForest</title>
+  <link rel="stylesheet" href="theme.css">
   <link rel="stylesheet" href="dashboard.css">
   <script defer src="dashboard.js"></script>
 </head>
@@ -18,12 +19,12 @@
   <header>
     <div class="brand">
       <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-        <path fill="#317759" d="M5 30C-3 9 21 11 35 3c1 18-4 35-26 30L27 13Z"/>
-        <path fill="#87ab62" d="M4 16Q2 4 16 4l5 4Q9 10 4 16"/>
+        <path fill="var(--accent)" d="M5 30C-3 9 21 11 35 3c1 18-4 35-26 30L27 13Z"/>
+        <path fill="var(--light)" d="M4 16Q2 4 16 4l5 4Q9 10 4 16"/>
       </svg>林息 <span>EyeForest</span>
     </div>
     <nav>
-      <button data-page="forest"><svg><use href="#leaf"/></svg>我的森林</button>
+      <button data-page="forest"><svg><use href="#leaf"/></svg>每周风景</button>
       <button data-page="settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>偏好设置</button>
     </nav>
   </header>
@@ -43,6 +44,7 @@
           <h1 id="title"></h1>
           <p id="message"></p>
           <div class="stats">
+            <div><b id="weekly"></b> 次<small>本周休息</small></div>
             <div><b id="total"></b> 次<small>累计休息</small></div>
             <div><b id="today"></b> 次<small>今日休息</small></div>
             <div><b id="streak"></b> 天<small>连续达成</small></div>
@@ -51,7 +53,7 @@
           <progress max="1" id="bar"></progress>
         </div>
       </article>
-      <div class="heading"><h2>森林图鉴</h2><span id="collected"></span></div>
+      <div class="heading"><h2>本周图鉴</h2><span id="collected"></span></div>
       <div id="gallery"></div>
     </section>
     <section id="settings" class="panel" hidden>
@@ -68,7 +70,9 @@
     </section>
   </main>
   <dialog>
-    <button aria-label="关闭">×</button>
+    <button aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg>
+    </button>
     <img alt="">
     <h2></h2><p></p>
   </dialog>

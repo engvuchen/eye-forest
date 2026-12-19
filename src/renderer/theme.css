@@ -1,0 +1,11 @@
+:root {
+  --h:150;
+  --ink:hsl(var(--h) 32% 19%);
+  --muted:hsl(var(--h) 16% 39%);
+  --accent:hsl(var(--h) 47% 28%);
+  --deep:hsl(var(--h) 45% 15%);
+  --light:hsl(var(--h) 58% 79%);
+  --soft:hsl(var(--h) 35% 91%);
+  --paper:hsl(var(--h) 27% 96%);
+  --edge:hsl(var(--h) 21% 86%);
+}

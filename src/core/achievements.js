@@ -1,44 +1,60 @@
-const stages = [
-  [0, '静谧种子', '泥土与晨露中的一颗嫩芽，护眼之旅从此刻启程。'],
-  [1, '萌芽新绿', '完成首次护眼休息，嫩芽迎着晨光舒展叶片。'],
-  [5, '青翠幼林', '幼苗舒展成青翠幼林，护眼习惯正在扎根生长。'],
-  [15, '枝繁叶茂', '树干渐粗、枝叶舒展，浓密树冠为你撑起一片清凉林荫。'],
-  [35, '雾隐苍林', '大树巍峨、盘根初显，在晨雾缭绕间与繁茂密林相伴。'],
-  [70, '翡翠神木林', '流萤飞舞、古木参天，你已守护出一座生机盎然的翡翠森林。']
-].map(([threshold, name, message], i) => ({
-  threshold, name, message, level: i + 1, image: '../../assets/forest/stage-' + (i + 1) + '.jpg'
-}))
+const thresholds = [0, 1, 10, 24, 42, 65, 90]
 
 function day(date) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-')
+}
+
+function monday(at) {
+  const date = new Date(at)
+  date.setDate(date.getDate() - (date.getDay() + 6) % 7)
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-')
+}
+
+function weekCount(data, at) {
+  const date = new Date(at)
+  let count = 0
+  for (let i = (date.getDay() + 6) % 7; i >= 0; i--) {
+    count += data.days[day(date)] ?? 0
+    date.setDate(date.getDate() - 1)
+  }
+  return count
 }
 
 function record(data, at) {
   const key = day(new Date(at))
   data.days[key] = (data.days[key] ?? 0) + 1
   data.total++
-  const unlocked = stages.find(stage => stage.threshold === data.total)
-  if (unlocked) data.unlockedAt.push(at)
-  return Boolean(unlocked)
+  const index = thresholds.indexOf(weekCount(data, at))
+  if (index < 0) return false
+  const week = monday(at)
+  data.weeklyUnlocks ??= {}
+  data.weeklyUnlocks[week] ??= {}
+  data.weeklyUnlocks[week][index] = at
+  return true
 }
 
-function overview(data, now) {
+function overview(data, now, issue) {
   const cursor = new Date(now)
   const today = data.days[day(cursor)] ?? 0
-  // 今天尚未完成时，昨天延续下来的连续记录仍然有效。
   if (!today) cursor.setDate(cursor.getDate() - 1)
   let streak = 0
   while (data.days[day(cursor)]) {
     streak++
     cursor.setDate(cursor.getDate() - 1)
   }
-  const current = stages.findLast(stage => stage.threshold <= data.total)
-  const next = stages[current.level]
+  const week = monday(now)
+  const weekly = weekCount(data, now)
+  const gallery = issue.stages.map((stage, i) => ({
+    ...stage, level: i + 1, threshold: thresholds[i], theme: issue.theme,
+    image: '../../assets/weekly/' + issue.id + '/' + (i + 1) + '.jpg',
+    unlockedAt: data.weeklyUnlocks?.[week]?.[i]
+  }))
+  const current = gallery.findLast(stage => stage.threshold <= weekly)
+  const next = gallery[current.level]
   return {
-    current, next, today, streak, total: data.total,
-    progress: next ? (data.total - current.threshold) / (next.threshold - current.threshold) : 1,
-    gallery: stages.map((stage, i) => ({ ...stage, unlockedAt: data.unlockedAt[i] }))
+    current, next, today, streak, week, weekly, total: data.total, gallery, finish: issue.finish,
+    progress: next ? (weekly - current.threshold) / (next.threshold - current.threshold) : 1
   }
 }
 
-module.exports = { overview, record }
+module.exports = { overview, record, monday, thresholds }

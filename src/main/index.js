@@ -1,7 +1,9 @@
 const { app, BrowserWindow, ipcMain, Menu, powerMonitor, screen, Tray } = require('electron')
 const path = require('node:path')
 const { TimerEngine, validSettings } = require('../core/timerEngine')
-const { record, overview } = require('../core/achievements')
+const { loadIssue } = require('./weekly')
+const { imageHue } = require('./palette')
+const { monday, record, overview } = require('../core/achievements')
 const { watchPower } = require('./displayPowerWatcher')
 const { leafIcon } = require('./trayIcon')
 const { openStore } = require('./store')
@@ -20,7 +22,8 @@ let dashboard, tray, store, engine, icons, interval, stopWatching
 let quitting = false
 let page = 'forest'
 let unlocked = false
-let lastUpdate, fadeStart
+let lastUpdate, fadeStart, issue, lastImage, hue
+let checkIssueAt = 0
 
 function showDashboard(target = 'forest') {
   page = target
@@ -78,12 +81,13 @@ function refresh(force = false) {
   if (quitting) return
   const completed = engine.tick()
   if (completed !== undefined) {
-    unlocked = record(store.data, completed)
+    unlocked = record(store.data, completed) && monday(completed) === monday(Date.now())
     store.save()
   }
   const timer = engine.snapshot()
   const { state, time, canRest } = timer
-  if (!force && lastUpdate?.state === state && lastUpdate.time === time) return
+  const now = Date.now()
+  if (!force && now < checkIssueAt && lastUpdate?.state === state && lastUpdate.time === time) return
   if (lastUpdate?.canRest !== canRest) syncDisplays()
   const paused = state === 'paused' || state === 'screen_off_paused'
   const status = labels[state]
@@ -93,11 +97,24 @@ function refresh(force = false) {
   tray.setToolTip('林息 EyeForest · ' + summary)
   lastUpdate = { ...timer, status, toggleLabel, summary }
 
-  const forest = overview(store.data, Date.now())
+  if (now >= checkIssueAt) {
+    issue = loadIssue(now)
+    checkIssueAt = now + 30000
+  }
+  const forest = overview(store.data, now, issue)
+  if (lastImage !== forest.current.image) {
+    lastImage = forest.current.image
+    hue = imageHue(lastImage)
+    icons = [leafIcon(false, hue), leafIcon(true)]
+    tray.setImage(icons[paused ? 1 : 0])
+    dashboard.setIcon(icons[0])
+  }
+  forest.hue = hue
   dashboard.webContents.send('update', { ...lastUpdate, forest, settings: store.data.settings, page })
   for (const [id, win] of overlays) {
     win.webContents.send('update', {
-      state, time, current: forest.current, unlocked, fadeStart,
+      state, time, hue, fraction: timer.fraction, complete: issue.complete, unlock: issue.unlock,
+      current: forest.current, stageCount: forest.gallery.length, unlocked, fadeStart,
       primary: id === screen.getPrimaryDisplay().id
     })
   }
@@ -119,7 +136,7 @@ function showMenu() {
     { label: toggleLabel, enabled: canRest && !engine.off, click: () => action('toggle') },
     { label: summary, enabled: false },
     { type: 'separator' },
-    { label: '我的森林成就', click: () => showDashboard() },
+    { label: '本周图鉴', click: () => showDashboard() },
     { label: '立即开始休息', enabled: canRest, click: () => action('rest') },
     { label: '偏好设置', click: () => showDashboard('settings') },
     { type: 'separator' },

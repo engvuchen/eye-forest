@@ -1,26 +1,54 @@
-body { margin:0; color:#eef6ef; font:18px "Microsoft YaHei UI",sans-serif; user-select:none; transition:opacity .45s ease }
-main,section,.glow,canvas { position:fixed; inset:0; overflow:hidden }
-main { opacity:0; background:linear-gradient(140deg,#1b3025,#264234 57%,#1d3528) }
+body { margin:0; color:white; font:18px "Microsoft YaHei UI",sans-serif; user-select:none; transition:opacity .45s ease }
+main,section,#scene,main:before,canvas { position:fixed; inset:0; overflow:hidden }
+main { opacity:0; background:var(--deep); isolation:isolate }
 main.visible { animation:appear 5s ease-in-out var(--delay) both }
-.glow { background:radial-gradient(ellipse at 50% 38%,#c7edcc26,transparent 65%) }
-.visible .glow { animation:spread 5s ease-out var(--delay) both }
 @keyframes appear { from { opacity:0 } to { opacity:1 } }
-@keyframes spread { from { opacity:0; transform:scale(.2) } to { opacity:1; transform:scale(1.2) } }
-section { display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .65s,transform .65s }
+#scene { width:100%; height:100%; object-fit:cover; object-position:65% center; z-index:-2 }
+main:before {
+  content:""; z-index:-1; background:linear-gradient(90deg,hsl(var(--h) 44% 9% / .91),hsl(var(--h) 35% 11% / .72) 32%,transparent 76%),
+  linear-gradient(0deg,#06132480,transparent 35%,#06132426)
+}
+section { display:flex; flex-direction:column; align-items:start; justify-content:center; padding:0 8vw; transition:opacity .65s,transform .65s }
 section[inert] { pointer-events:none; opacity:0; transform:translateY(12px) }
-.badge,button { border:1px solid #d3edce55; border-radius:32px; background:#c7edcc0c; padding:9px 20px; color:#d8ebda; font-size:15px }
-h1 { font-size:clamp(26px,4.7vh,48px); font-weight:500; margin:4vh 0 0; letter-spacing:4px }
-p,aside { color:#c2d8c8; letter-spacing:2px }
-time { font:300 clamp(72px,16vh,172px)/1.35 "Segoe UI"; font-variant-numeric:tabular-nums; margin-bottom:6vh }
-button { padding:13px 32px; font:inherit; cursor:pointer; transition:background .3s }
-button:hover { background:#c7edcc28 }
-aside { position:fixed; bottom:4vh; width:100%; text-align:center; font-size:14px }
-.secondary .badge,.secondary time,.secondary button,.secondary article { display:none }
+.badge,small,aside { font-size:clamp(13px,1.2vw,20px); letter-spacing:.14em }
+.badge,small { display:flex; align-items:center; gap:16px }
+.badge:before,small:before { content:""; width:36px; height:2px; background:var(--light) }
+h1,h2 { font:500 clamp(26px,3.3vw,70px)/1.4 "Microsoft YaHei UI"; margin:3vh 0 1vh; letter-spacing:.08em }
+p { font-size:clamp(16px,1.35vw,30px); margin:0; line-height:1.8; max-width:38vw; color:#ffffffeb }
+time { font:300 min(14vw,19vh)/1.15 "Segoe UI"; font-variant-numeric:tabular-nums; letter-spacing:-.04em; margin-top:3vh }
+.track { width:min(32vw,46vh); height:3px; background:#ffffff38; margin:2vh 0 6vh }
+.track:after { content:""; display:block; width:100%; height:100%; transform-origin:left; transform:scaleX(var(--part)); background:var(--light); transition:transform 1s linear }
+button { border:1px solid #ffffff73; border-radius:30px; padding:.75em 1.8em; background:#ffffff10; font:inherit; font-size:clamp(14px,1.1vw,20px); color:white; cursor:pointer }
+button:hover { background:#ffffff30 }
+aside { position:fixed; bottom:5vh; left:8vw; display:flex; align-items:center; gap:12px }
+aside i { width:10px; height:10px; border-radius:50%; background:var(--light); animation:breathe 9s ease-in-out infinite }
+@keyframes breathe { 0%,100% { box-shadow:0 0 0 3px #ffffff30 } 45% { box-shadow:0 0 0 12px #ffffff15 } }
+.secondary section,.secondary aside { display:none }
+.secondary:before { background:#08142433 }
 canvas { pointer-events:none }
-article { display:flex; align-items:center; gap:24px; background:#17382cd9; padding:12px 32px 12px 12px; border-radius:24px; margin:5vh 0; border:1px solid #ffffff26 }
-article.new { border-color:#fae4a0; box-shadow:0 0 50px #fce89f42 }
-img { width:clamp(140px,32vh,350px); border-radius:15px }
-small { color:#e8edbf }
-h2 { margin:7px 0 0 }
-#continue { background:#dcefd7; color:#264234 }
-#continue:hover { background:#efffe7 }
+article { margin:3vh 0 5vh }
+article.new small { color:#ffe9ad }
+#reward h1 { font-size:clamp(18px,1.7vw,34px); margin:0 0 2vh }
+#continue { background:var(--soft); color:var(--ink) }
+#continue:hover { background:white }
+@media (orientation:portrait) {
+  main:before { background:linear-gradient(90deg,#091427df,#09142755) }
+  p { max-width:75vw }
+}
+@media (prefers-reduced-motion:no-preference) {
+  main:after {
+    content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background:radial-gradient(circle at 58% 70%,#fff9 1px,transparent 4px),
+      radial-gradient(circle at 81% 82%,#fff8 1px,transparent 3px),
+      radial-gradient(circle at 68% 54%,#fffc 1px,transparent 3px),
+      radial-gradient(circle at 89% 48%,#fffa 1px,transparent 5px),
+      radial-gradient(circle at 49% 36%,#fffc 1px,transparent 3px);
+    animation:drift 16s ease-in-out infinite
+  }
+}
+@keyframes drift {
+  0%,100% { opacity:0; transform:translateY(8vh) }
+  40% { opacity:.85; transform:translate(2vw,-3vh) }
+  85% { opacity:.3; transform:translate(-1vw,-12vh) }
+}
+@media (prefers-reduced-motion:reduce) { aside i { animation:none } }

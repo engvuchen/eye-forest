@@ -9,22 +9,30 @@ window.forest.onFade(() => {
   cancelAnimationFrame(frame)
 })
 
-window.forest.onUpdate(({ state, time, current, unlocked, primary, fadeStart }) => {
+window.forest.onUpdate(({ state, time, hue, fraction, complete, unlock, current, stageCount, unlocked, primary, fadeStart }) => {
   if (!main.classList.contains('visible')) {
     main.style.setProperty('--delay', Math.min(0, fadeStart - Date.now()) + 'ms')
     main.classList.add('visible')
   }
   main.classList.toggle('secondary', !primary)
+  document.documentElement.style.setProperty('--h', hue)
+  main.style.setProperty('--part', fraction)
+  if ($('#scene').getAttribute('src') !== current.image) {
+    $('#scene').src = current.image
+    $('#rest h1').textContent = current.title
+    $('#rest p').textContent = current.tip
+  }
   $('time').textContent = time
-  $('.badge').textContent = '森林阶段 ' + current.level + ' / 6　·　' + current.name
+  $('.badge').textContent = current.theme + ' ' + current.level + ' / ' + stageCount + '　·　' + current.name
   if (state !== 'celebrating' || !$('#reward').inert) return
   $('#rest').inert = true
   $('#reward').inert = false
   $('article').classList.toggle('new', unlocked)
-  $('small').textContent = unlocked ? '新森林已解锁！' : '当前森林 · 阶段 ' + current.level
+  $('small').textContent = unlocked ? unlock : current.theme + ' · 阶段 ' + current.level
   $('h2').textContent = current.name
-  $('img').src = current.image
-  celebrate()
+  $('#reward h1').textContent = complete
+  $('#reward p').textContent = current.message
+  if (primary && !matchMedia('(prefers-reduced-motion: reduce)').matches) celebrate()
 })
 
 function celebrate() {

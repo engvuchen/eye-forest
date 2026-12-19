@@ -1,6 +1,11 @@
 const { nativeImage } = require('electron')
 
-function leafIcon(paused) {
+function leafIcon(paused, hue = 150) {
+  const base = [0, 4, 2].map(offset => {
+    const k = (hue / 30 + offset * 2) % 12
+    return Math.round(104 - 74 * Math.max(-1, Math.min(k - 3, 9 - k, 1)))
+  })
+  const light = base.map(value => value + 52)
   // Windows nativeImage 使用预乘 Alpha 的 BGRA 像素，4 倍采样柔化边缘。
   const size = 32
   const pixels = Buffer.alloc(size * size * 4)
@@ -16,7 +21,7 @@ function leafIcon(paused) {
         const vein = Math.abs(d - .08 * Math.sin(t * Math.PI)) < .047 && t < .79
         if (t < .06 || t > .95) continue
         if (Math.abs(d) > .46 * Math.sin((t - .15) * Math.PI / .8) && !vein) continue
-        const color = paused ? [153, 174, 164] : d > 0 ? [28, 172, 104] : [78, 220, 137]
+        const color = paused ? [153, 174, 164] : d > 0 ? base : light
         const [r, g, b] = vein && t > .21 ? [223, 255, 218] : color
         rgba[0] += b
         rgba[1] += g

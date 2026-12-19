@@ -6,7 +6,7 @@ function openStore(dir) {
   const file = path.join(dir, 'eye-forest-data.json')
   const exists = fs.existsSync(file)
   const data = exists ? JSON.parse(fs.readFileSync(file, 'utf8')) : {
-    settings: defaults, total: 0, days: {}, unlockedAt: [Date.now()]
+    settings: defaults, total: 0, days: {}, weeklyUnlocks: {}
   }
   function save() {
     fs.mkdirSync(dir, { recursive: true })
