@@ -1,0 +1,94 @@
+const $ = selector => document.querySelector(selector)
+let lastTotal
+let activePage
+
+function view(stage) {
+  const dialog = $('dialog')
+  $('dialog img').src = stage.image
+  $('dialog h2').textContent = stage.name
+  $('dialog p').textContent = stage.message
+  dialog.showModal()
+}
+
+function renderForest(forest) {
+  const { current, next, today, total, streak, gallery, progress } = forest
+  $('#today').textContent = today
+  $('#streak').textContent = streak
+  if (lastTotal === total) return
+  lastTotal = total
+  $('#cover').src = current.image
+  $('#level').textContent = '阶段 0' + current.level
+  $('#title').textContent = current.name
+  $('#message').textContent = current.message
+  $('#total').textContent = total
+  $('#bar').value = progress
+  $('#next').textContent = next ? '再休息 ' + (next.threshold - total) + ' 次解锁「' + next.name + '」' : '已解锁全部森林'
+  $('#count').textContent = next ? total + ' / ' + next.threshold : '100%'
+  $('#collected').textContent = '已解锁 ' + current.level + ' / ' + gallery.length
+  $('#gallery').replaceChildren(...gallery.map(stage => {
+    const card = document.createElement('button')
+    const locked = stage.unlockedAt === undefined
+    card.disabled = locked
+    card.className = 'card'
+    card.innerHTML = '<img alt=""><div><strong></strong><small></small></div>'
+    card.querySelector('img').src = stage.image
+    card.querySelector('strong').textContent = stage.name
+    const info = card.querySelector('small')
+    if (locked) {
+      info.innerHTML = '<svg><use href="#lock"/></svg>' + stage.threshold + ' 次解锁'
+    } else {
+      const date = new Date(stage.unlockedAt)
+      info.textContent = date.toLocaleDateString('zh-CN') + ' 解锁'
+      card.title = date.toLocaleString('zh-CN') + ' 解锁 · 查看大图'
+      card.onclick = () => view(stage)
+      if (stage.level === current.level) card.insertAdjacentHTML('beforeend', '<em>当前</em>')
+    }
+    return card
+  }))
+}
+
+window.forest.onUpdate(({ page, settings, time, state, status, toggleLabel, canRest, fraction, forest }) => {
+  $('#status').textContent = status
+  $('#time').textContent = time
+  $('#ring').style.setProperty('--part', fraction * 100 + '%')
+  $('#rhythm').textContent = '工作 ' + settings.workMinutes + ' 分钟 · 休息 ' + settings.restMinutes + ' 分钟'
+  $('#toggle span').textContent = toggleLabel
+  $('#toggle use').setAttribute('href', state === 'paused' ? '#play' : '#pause')
+  $('#toggle').disabled = !canRest || state === 'screen_off_paused'
+  $('#rest').disabled = !canRest
+  renderForest(forest)
+  if (activePage === page) return
+  activePage = page
+  $('dialog').close()
+  $('#forest').hidden = page !== 'forest'
+  $('#settings').hidden = page !== 'settings'
+  for (const button of document.querySelectorAll('nav button')) {
+    button.classList.toggle('active', button.dataset.page === page)
+  }
+  $('#work').value = settings.workMinutes
+  $('#break').value = settings.restMinutes
+  $('#login').checked = settings.autoStart
+  $('output').textContent = ''
+  window.scrollTo(0, 0)
+})
+
+for (const button of document.querySelectorAll('nav button')) {
+  button.onclick = () => window.forest.open(button.dataset.page)
+}
+$('#toggle').onclick = window.forest.toggle
+$('#rest').onclick = window.forest.rest
+$('dialog button').onclick = () => $('dialog').close()
+$('form').oninput = () => { $('output').textContent = '' }
+$('form').onsubmit = async event => {
+  event.preventDefault()
+  try {
+    const saved = await window.forest.save({
+      workMinutes: $('#work').valueAsNumber,
+      restMinutes: $('#break').valueAsNumber,
+      autoStart: $('#login').checked
+    })
+    $('output').textContent = saved ? '设置已保存' : '请检查分钟数'
+  } catch {
+    $('output').textContent = '保存失败，请检查系统权限'
+  }
+}

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'">
+  <title>林息 · EyeForest</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script defer src="dashboard.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12 -3 22 12Q12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="3"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4l13 8-13 8z"/></symbol>
+    <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 018 0v3M12 14v3"/></symbol>
+    <symbol id="leaf" viewBox="0 0 24 24"><path d="M4 17C0 4 14 7 21 3c0 12-4 19-15 16M2 22l13-12"/></symbol>
+  </svg>
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+        <path fill="#317759" d="M5 30C-3 9 21 11 35 3c1 18-4 35-26 30L27 13Z"/>
+        <path fill="#87ab62" d="M4 16Q2 4 16 4l5 4Q9 10 4 16"/>
+      </svg>林息 <span>EyeForest</span>
+    </div>
+    <nav>
+      <button data-page="forest"><svg><use href="#leaf"/></svg>我的森林</button>
+      <button data-page="settings"><svg viewBox="0 0 24 24"><path d="M3 7h4m6 0h8M3 17h9m6 0h3"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg>偏好设置</button>
+    </nav>
+  </header>
+  <main>
+    <section class="timer panel">
+      <div id="ring"><svg><use href="#eye"/></svg></div>
+      <div><strong id="status"></strong><small id="rhythm"></small></div>
+      <time id="time"></time>
+      <button id="toggle"><svg><use href="#pause"/></svg><span></span></button>
+      <button class="accent" id="rest"><svg viewBox="0 0 24 24"><path d="M3 8h14v6a6 6 0 01-6 6H9a6 6 0 01-6-6ZM17 9h2a3 3 0 010 6h-2M7 3v2m5-2v2"/></svg>立即休息</button>
+    </section>
+    <section id="forest" hidden>
+      <article class="hero">
+        <img id="cover" alt="">
+        <div class="caption">
+          <span class="badge"><svg><use href="#leaf"/></svg><span id="level"></span></span>
+          <h1 id="title"></h1>
+          <p id="message"></p>
+          <div class="stats">
+            <div><b id="total"></b> 次<small>累计休息</small></div>
+            <div><b id="today"></b> 次<small>今日休息</small></div>
+            <div><b id="streak"></b> 天<small>连续达成</small></div>
+          </div>
+          <div class="progress"><span id="next"></span><span id="count"></span></div>
+          <progress max="1" id="bar"></progress>
+        </div>
+      </article>
+      <div class="heading"><h2>森林图鉴</h2><span id="collected"></span></div>
+      <div id="gallery"></div>
+    </section>
+    <section id="settings" class="panel" hidden>
+      <h2>偏好设置</h2>
+      <form>
+        <label><span>工作间隔<small>1–120 分钟，修改后重新计算本轮工作时间</small></span>
+          <input id="work" type="number" min="1" max="120" required> 分钟</label>
+        <label><span>休息时长<small>1–60 分钟，下次休息时生效</small></span>
+          <input id="break" type="number" min="1" max="60" required> 分钟</label>
+        <label><span>开机自启<small>登录 Windows 后自动启动林息</small></span>
+          <input id="login" type="checkbox" role="switch"></label>
+        <footer><output></output><button class="accent">保存设置</button></footer>
+      </form>
+    </section>
+  </main>
+  <dialog>
+    <button aria-label="关闭">×</button>
+    <img alt="">
+    <h2></h2><p></p>
+  </dialog>
+</body>
+</html>

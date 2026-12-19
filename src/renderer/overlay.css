@@ -1,0 +1,26 @@
+body { margin:0; color:#eef6ef; font:18px "Microsoft YaHei UI",sans-serif; user-select:none; transition:opacity .45s ease }
+main,section,.glow,canvas { position:fixed; inset:0; overflow:hidden }
+main { opacity:0; background:linear-gradient(140deg,#1b3025,#264234 57%,#1d3528) }
+main.visible { animation:appear 5s ease-in-out var(--delay) both }
+.glow { background:radial-gradient(ellipse at 50% 38%,#c7edcc26,transparent 65%) }
+.visible .glow { animation:spread 5s ease-out var(--delay) both }
+@keyframes appear { from { opacity:0 } to { opacity:1 } }
+@keyframes spread { from { opacity:0; transform:scale(.2) } to { opacity:1; transform:scale(1.2) } }
+section { display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .65s,transform .65s }
+section[inert] { pointer-events:none; opacity:0; transform:translateY(12px) }
+.badge,button { border:1px solid #d3edce55; border-radius:32px; background:#c7edcc0c; padding:9px 20px; color:#d8ebda; font-size:15px }
+h1 { font-size:clamp(26px,4.7vh,48px); font-weight:500; margin:4vh 0 0; letter-spacing:4px }
+p,aside { color:#c2d8c8; letter-spacing:2px }
+time { font:300 clamp(72px,16vh,172px)/1.35 "Segoe UI"; font-variant-numeric:tabular-nums; margin-bottom:6vh }
+button { padding:13px 32px; font:inherit; cursor:pointer; transition:background .3s }
+button:hover { background:#c7edcc28 }
+aside { position:fixed; bottom:4vh; width:100%; text-align:center; font-size:14px }
+.secondary .badge,.secondary time,.secondary button,.secondary article { display:none }
+canvas { pointer-events:none }
+article { display:flex; align-items:center; gap:24px; background:#17382cd9; padding:12px 32px 12px 12px; border-radius:24px; margin:5vh 0; border:1px solid #ffffff26 }
+article.new { border-color:#fae4a0; box-shadow:0 0 50px #fce89f42 }
+img { width:clamp(140px,32vh,350px); border-radius:15px }
+small { color:#e8edbf }
+h2 { margin:7px 0 0 }
+#continue { background:#dcefd7; color:#264234 }
+#continue:hover { background:#efffe7 }
