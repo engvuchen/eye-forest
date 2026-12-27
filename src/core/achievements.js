@@ -1,4 +1,4 @@
-const thresholds = [0, 1, 10, 24, 42, 65, 90]
+const thresholds = [0, 1, 8, 18, 30, 45, 60]
 
 function day(date) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-')

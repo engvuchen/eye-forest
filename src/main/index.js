@@ -10,7 +10,7 @@ const { openStore } = require('./store')
 
 const labels = {
   working: '工作中', paused: '已暂停', screen_off_paused: '息屏暂停',
-  resting: '休息中', celebrating: '休息完成'
+  celebrating: '休息完成'
 }
 const webPreferences = {
   preload: path.join(__dirname, '../preload/index.js'),
@@ -81,6 +81,7 @@ function refresh(force = false) {
   if (quitting) return
   const completed = engine.tick()
   if (completed !== undefined) {
+    store.data.shortRests = engine.shortRests
     unlocked = record(store.data, completed) && monday(completed) === monday(Date.now())
     store.save()
   }
@@ -90,7 +91,7 @@ function refresh(force = false) {
   if (!force && now < checkIssueAt && lastUpdate?.state === state && lastUpdate.time === time) return
   if (lastUpdate?.canRest !== canRest) syncDisplays()
   const paused = state === 'paused' || state === 'screen_off_paused'
-  const status = labels[state]
+  const status = state === 'resting' ? (engine.longRest ? '长休息中' : '短休息中') : labels[state]
   const toggleLabel = canRest ? (paused ? '开启' : '暂停') : status
   const summary = status + '  ' + time
   if (lastUpdate?.state !== state) tray.setImage(icons[paused ? 1 : 0])
@@ -110,7 +111,7 @@ function refresh(force = false) {
     dashboard.setIcon(icons[0])
   }
   forest.hue = hue
-  dashboard.webContents.send('update', { ...lastUpdate, forest, settings: store.data.settings, page })
+  dashboard.webContents.send('update', { ...lastUpdate, forest, settings: store.data.settings, page, nextLong: engine.nextLong })
   for (const [id, win] of overlays) {
     win.webContents.send('update', {
       state, time, hue, fraction: timer.fraction, complete: issue.complete, unlock: issue.unlock,
@@ -162,9 +163,10 @@ function setupIPC() {
         args: app.isPackaged ? [] : ['"' + app.getAppPath() + '"']
       })
     }
-    store.data.settings = settings
-    store.save()
     engine.configure(settings)
+    store.data.settings = settings
+    store.data.shortRests = engine.shortRests
+    store.save()
     refresh(true)
     return true
   })
@@ -172,7 +174,7 @@ function setupIPC() {
 
 function start() {
   store = openStore(app.getPath('userData'))
-  engine = new TimerEngine(store.data.settings)
+  engine = new TimerEngine(store.data.settings, Date.now, store.data.shortRests)
   icons = [leafIcon(false), leafIcon(true)]
   tray = new Tray(icons[0])
   tray.on('click', () => showDashboard())

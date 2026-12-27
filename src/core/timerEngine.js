@@ -1,13 +1,15 @@
-const defaults = { workMinutes: 25, restMinutes: 5, autoStart: false }
+const defaults = { workMinutes: 25, shortRestSeconds: 20, longRestMinutes: 5, longRestEnabled: true, autoStart: false }
 
-function validSettings({ workMinutes, restMinutes, autoStart }) {
+function validSettings({ workMinutes, shortRestSeconds, longRestMinutes, longRestEnabled, autoStart }) {
   return Number.isInteger(workMinutes) && workMinutes >= 1 && workMinutes <= 120 &&
-    Number.isInteger(restMinutes) && restMinutes >= 1 && restMinutes <= 60 &&
-    typeof autoStart === 'boolean'
+    Number.isInteger(shortRestSeconds) && shortRestSeconds >= 1 && shortRestSeconds <= 300 &&
+    Number.isInteger(longRestMinutes) && longRestMinutes >= 1 && longRestMinutes <= 60 &&
+    typeof longRestEnabled === 'boolean' && typeof autoStart === 'boolean'
 }
 
 class TimerEngine {
-  constructor(settings = defaults, now = Date.now) {
+  constructor(settings = defaults, now = Date.now, shortRests = 0) {
+    this.shortRests = shortRests
     this.settings = settings
     this.now = now
     this.off = false
@@ -23,6 +25,7 @@ class TimerEngine {
 
   configure(settings) {
     const changed = settings.workMinutes !== this.settings.workMinutes
+    if (!settings.longRestEnabled) this.shortRests = 0
     this.settings = settings
     if (changed && this.canRest) {
       const paused = this.state === 'paused'
@@ -66,10 +69,15 @@ class TimerEngine {
     }
   }
 
+  get nextLong() {
+    return this.settings.longRestEnabled && this.shortRests === 3
+  }
+
   rest(at = this.now()) {
     if (!this.canRest) return
     this.state = 'resting'
-    this.duration = this.settings.restMinutes * 60000
+    this.longRest = this.nextLong
+    this.duration = this.longRest ? this.settings.longRestMinutes * 60000 : this.settings.shortRestSeconds * 1000
     this.restEndAt = at + this.duration
   }
 
@@ -90,6 +98,7 @@ class TimerEngine {
     if (this.off || this.left(at) > 0) return
     if (this.state === 'working') this.rest(at)
     else if (this.state === 'resting') {
+      this.shortRests = this.longRest || !this.settings.longRestEnabled ? 0 : this.shortRests + 1
       this.state = 'celebrating'
       this.duration = 8000
       this.celebrationEndAt = at + this.duration

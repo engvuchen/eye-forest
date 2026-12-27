@@ -61,8 +61,12 @@
       <form>
         <label><span>工作间隔<small>1–120 分钟，修改后重新计算本轮工作时间</small></span>
           <input id="work" type="number" min="1" max="120" required> 分钟</label>
-        <label><span>休息时长<small>1–60 分钟，下次休息时生效</small></span>
-          <input id="break" type="number" min="1" max="60" required> 分钟</label>
+        <label><span>短休息时长<small>1–300 秒，下次短休息时生效</small></span>
+          <input id="break" type="number" min="1" max="300" required> 秒</label>
+        <label><span>每 4 轮长休息<small>完成 3 次短休息后，第 4 次改为长休息。跳过不计入轮次和成就。</small></span>
+          <input id="longEnabled" type="checkbox" role="switch"></label>
+        <label><span>长休息时长<small>1–60 分钟，完整休息一次计 1 次成就</small></span>
+          <input id="longBreak" type="number" min="1" max="60" required> 分钟</label>
         <label><span>开机自启<small>登录 Windows 后自动启动林息</small></span>
           <input id="login" type="checkbox" role="switch"></label>
         <footer><output></output><button class="accent">保存设置</button></footer>

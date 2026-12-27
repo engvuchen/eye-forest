@@ -14,7 +14,7 @@ test('全部阶段阈值、原图、解锁时间、满级及 JSON 重载', t => 
   t.after(() => fs.rmSync(dir, { recursive: true }))
   const { data, save } = openStore(dir)
   const start = new Date(2026, 11, 14, 12).getTime()
-  const thresholds = [0, 1, 10, 24, 42, 65, 90]
+  const thresholds = [0, 1, 8, 18, 30, 45, 60]
   for (let n = 0; n <= thresholds.at(-1) + 1; n++) {
     if (n) assert.equal(record(data, start + n), thresholds.includes(n))
     const stats = statsAt(data, start + n)
@@ -23,11 +23,28 @@ test('全部阶段阈值、原图、解锁时间、满级及 JSON 重载', t => 
     assert.equal(stats.gallery[level - 1].unlockedAt, level === 1 ? undefined : start + thresholds[level - 1])
     assert.equal(stats.gallery[level]?.unlockedAt, undefined)
     assert.ok(fs.existsSync(path.resolve(__dirname, '../src/renderer', stats.current.image)))
-    if (n === 17) assert.equal(stats.progress, .5)
+    if (n === 13) assert.equal(stats.progress, .5)
     assert.equal(stats.next?.threshold, thresholds[level])
     if (n >= thresholds.at(-1)) assert.equal(stats.progress, 1)
     else if (thresholds.includes(n)) assert.equal(stats.progress, 0)
   }
+  save()
+  assert.deepEqual(openStore(dir).data, data)
+})
+
+test('旧设置迁移保留自定义时长和历史成就，重启保留轮次', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'forest-'))
+  t.after(() => fs.rmSync(dir, { recursive: true }))
+  const history = { total: 8, days: { '2026-12-14': 8 }, weeklyUnlocks: { '2026-12-14': { 1: 123 } } }
+  const settings = { workMinutes: 30, restMinutes: 7, autoStart: true }
+  fs.writeFileSync(path.join(dir, 'eye-forest-data.json'), JSON.stringify({ ...history, settings }))
+  const { data, save } = openStore(dir)
+  assert.deepEqual(data, {
+    ...history, shortRests: 0,
+    settings: { workMinutes: 30, shortRestSeconds: 20, longRestMinutes: 7, longRestEnabled: true, autoStart: true }
+  })
+  assert.equal(statsAt(data, new Date(2026, 11, 14)).current.level, 3)
+  data.shortRests = 3
   save()
   assert.deepEqual(openStore(dir).data, data)
 })
@@ -44,11 +61,11 @@ test('按本地日期统计今日和连续天数，跨年、同日多次及中�
 })
 
 test('跨周清空本周进度，保留累计、连续天数和上周记录', () => {
-  const data = { days: { '2026-12-19': 9 }, total: 39 }
+  const data = { days: { '2026-12-19': 7 }, total: 39 }
   const sunday = new Date(2026, 11, 20, 23, 59).getTime()
   const monday = sunday + 60000
   assert.equal(record(data, sunday), true)
-  assert.equal(statsAt(data, sunday).weekly, 10)
+  assert.equal(statsAt(data, sunday).weekly, 8)
   const next = statsAt(data, monday)
   assert.equal(next.week, '2026-12-21')
   assert.equal(next.total, 40)

@@ -55,11 +55,12 @@ function renderGallery(stages, current) {
   }))
 }
 
-window.forest.onUpdate(({ page, settings, time, state, status, toggleLabel, canRest, fraction, forest }) => {
+window.forest.onUpdate(({ page, settings, time, state, status, toggleLabel, canRest, fraction, forest, nextLong }) => {
   $('#status').textContent = status
   $('#time').textContent = time
   $('#ring').style.setProperty('--part', fraction * 100 + '%')
-  $('#rhythm').textContent = '工作 ' + settings.workMinutes + ' 分钟 · 休息 ' + settings.restMinutes + ' 分钟'
+  const rest = nextLong ? '长休息 ' + settings.longRestMinutes + ' 分钟' : '短休息 ' + settings.shortRestSeconds + ' 秒'
+  $('#rhythm').textContent = '工作 ' + settings.workMinutes + ' 分钟 · ' + rest
   $('#toggle span').textContent = toggleLabel
   $('#toggle use').setAttribute('href', state === 'paused' ? '#play' : '#pause')
   $('#toggle').disabled = !canRest || state === 'screen_off_paused'
@@ -74,7 +75,9 @@ window.forest.onUpdate(({ page, settings, time, state, status, toggleLabel, canR
     button.classList.toggle('active', button.dataset.page === page)
   }
   $('#work').value = settings.workMinutes
-  $('#break').value = settings.restMinutes
+  $('#break').value = settings.shortRestSeconds
+  $('#longEnabled').checked = settings.longRestEnabled
+  $('#longBreak').value = settings.longRestMinutes
   $('#login').checked = settings.autoStart
   $('output').textContent = ''
   window.scrollTo(0, 0)
@@ -92,10 +95,12 @@ $('form').onsubmit = async event => {
   try {
     const saved = await window.forest.save({
       workMinutes: $('#work').valueAsNumber,
-      restMinutes: $('#break').valueAsNumber,
+      shortRestSeconds: $('#break').valueAsNumber,
+      longRestEnabled: $('#longEnabled').checked,
+      longRestMinutes: $('#longBreak').valueAsNumber,
       autoStart: $('#login').checked
     })
-    $('output').textContent = saved ? '设置已保存' : '请检查分钟数'
+    $('output').textContent = saved ? '设置已保存' : '请检查时长设置'
   } catch {
     $('output').textContent = '保存失败，请检查系统权限'
   }
